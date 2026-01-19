@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Ứng dụng Đặt Phòng</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 10px;
+            width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            margin-bottom: 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #5563d6;
+        }
+
+        #result {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Ứng dụng Đặt Phòng</h2>
+
+    <label>Tên người dùng</label>
+    <input type="text" id="userName" placeholder="Nhập tên của bạn">
+
+    <label>Tên phòng</label>
+    <input type="text" id="room" placeholder="Ví dụ: Room 101">
+
+    <button onclick="bookRoom()">Đặt phòng</button>
+
+    <p id="result"></p>
+</div>
+
+<script>
+    function bookRoom() {
+        const userName = document.getElementById("userName").value;
+        const room = document.getElementById("room").value;
+        const result = document.getElementById("result");
+
+        result.innerText = "⏳ Đang xử lý...";
+        result.className = "";
+
+        fetch("http://localhost:9000/book", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userName: userName,
+                room: room
+            })
+        })
+        .then(response => {
+            if (!response.ok) throw new Error("HTTP error");
+            return response.json();
+        })
+        .then(data => {
+            result.innerText = "✅ Đặt phòng thành công! ID: " + data.id;
+            result.className = "success";
+        })
+        .catch(() => {
+            result.innerText = "❌ Lỗi khi đặt phòng";
+            result.className = "error";
+        });
+    }
+</script>
+
+</body>
+</html>
