@@ -1,133 +1,247 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <title>Ứng dụng Đặt Phòng</title>
+<meta charset="UTF-8">
+<title>Room Booking System</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-        }
+<style>
+:root {
+    --primary: #4f46e5;
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text-sub: #6b7280;
+}
 
-        .container {
-            background: #fff;
-            padding: 30px 40px;
-            border-radius: 10px;
-            width: 350px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+}
 
-        h2 {
-            text-align: center;
-            margin-bottom: 25px;
-            color: #333;
-        }
+button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+}
 
-        label {
-            font-weight: bold;
-            color: #555;
-        }
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+}
 
-        input {
-            width: 100%;
-            padding: 10px;
-            margin-top: 6px;
-            margin-bottom: 18px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 14px;
-        }
+#home {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
 
-        input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
+.hero {
+    flex: 1;
+    background: white;
+    padding: 80px;
+    text-align: center;
+}
 
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #667eea;
-            border: none;
-            color: white;
-            font-size: 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 900px;
+    margin: 40px auto;
+}
 
-        button:hover {
-            background: #5563d6;
-        }
+.feature {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    text-align: center;
+}
 
-        #result {
-            margin-top: 20px;
-            text-align: center;
-            font-weight: bold;
-        }
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #f9fafb;
+    border-top: 1px solid var(--border);
+}
 
-        .success {
-            color: green;
-        }
+#app {
+    display: none;
+}
 
-        .error {
-            color: red;
-        }
-    </style>
+header {
+    background: white;
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    margin-bottom: 25px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.success {
+    color: green;
+    font-weight: bold;
+}
+</style>
 </head>
+
 <body>
 
-<div class="container">
-    <h2>Ứng dụng Đặt Phòng</h2>
+<!-- HOME -->
+<div id="home">
+    <div class="hero">
+        <h1>🏨 Room Booking System</h1>
+        <p>Spring Boot · RabbitMQ · MySQL</p>
+        <button onclick="enterApp()">Bắt đầu</button>
+    </div>
 
-    <label>Tên người dùng</label>
-    <input type="text" id="userName" placeholder="Nhập tên của bạn">
+    <div class="features">
+        <div class="feature">📡 Realtime</div>
+        <div class="feature">🐰 RabbitMQ</div>
+        <div class="feature">🗄️ MySQL</div>
+    </div>
 
-    <label>Tên phòng</label>
-    <input type="text" id="room" placeholder="Ví dụ: Room 101">
+    <footer>
+        Môn Hệ Phân Tán
+    </footer>
+</div>
 
-    <button onclick="bookRoom()">Đặt phòng</button>
+<!-- APP -->
+<div id="app">
+    <header>
+        <b>🏨 Room Booking</b>
+        <button onclick="backHome()">Trang chủ</button>
+    </header>
 
-    <p id="result"></p>
+    <div class="container">
+
+        <!-- FORM -->
+        <div class="card">
+            <h3>Đặt phòng</h3>
+            <input id="userName" placeholder="Tên người dùng">
+            <input id="room" placeholder="Tên phòng">
+            <button onclick="bookRoom()">Xác nhận</button>
+            <p id="result"></p>
+        </div>
+
+        <!-- LIST -->
+        <div class="card">
+            <h3>Danh sách booking</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Room</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingList"></tbody>
+            </table>
+        </div>
+
+    </div>
 </div>
 
 <script>
-    function bookRoom() {
-        const userName = document.getElementById("userName").value;
-        const room = document.getElementById("room").value;
-        const result = document.getElementById("result");
+function enterApp() {
+    home.style.display = "none";
+    app.style.display = "block";
+    loadBookings();
+}
 
-        result.innerText = "⏳ Đang xử lý...";
-        result.className = "";
+function backHome() {
+    app.style.display = "none";
+    home.style.display = "block";
+}
 
-        fetch("http://localhost:9000/book", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                userName: userName,
-                room: room
-            })
-        })
-        .then(response => {
-            if (!response.ok) throw new Error("HTTP error");
-            return response.json();
-        })
+/* LOAD DATA */
+function loadBookings() {
+    fetch("/bookings")
+        .then(res => res.json())
         .then(data => {
-            result.innerText = "✅ Đặt phòng thành công! ID: " + data.id;
-            result.className = "success";
-        })
-        .catch(() => {
-            result.innerText = "❌ Lỗi khi đặt phòng";
-            result.className = "error";
+            bookingList.innerHTML = "";
+            data.forEach(b => addRow(b));
         });
+}
+
+/* ADD ROW - FIX ROOM */
+function addRow(b) {
+    bookingList.innerHTML += `
+        <tr>
+            <td>${b.id}</td>
+            <td>${b.userName}</td>
+            <td>${b.room}</td>
+        </tr>
+    `;
+}
+
+/* BOOK */
+function bookRoom() {
+    const user = userName.value.trim();
+    const roomValue = room.value.trim();
+
+    if (!user || !roomValue) {
+        result.innerText = "❌ Nhập đủ thông tin";
+        return;
     }
+
+    fetch("/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            userName: user,
+            room: roomValue
+        })
+    })
+    .then(res => {
+        // ⭐⭐⭐ CHỖ QUAN TRỌNG ⭐⭐⭐
+        if (!res.ok) {
+            return res.text().then(msg => {
+                throw new Error(msg || "Phòng đã được đặt");
+            });
+        }
+        return res.json();
+    })
+    .then(data => {
+        result.innerText = "✅ Đặt phòng thành công";
+        result.className = "success";
+        addRow(data);     // ✅ CHỈ chạy khi backend OK
+        userName.value = "";
+        room.value = "";
+    })
+    .catch(err => {
+        result.innerText = "❌ " + err.message;
+        result.className = "";
+    });
+}
 </script>
 
 </body>

@@ -1,32 +1,45 @@
 package com.example.room_booking.service;
 
 import com.example.room_booking.entity.Booking;
-import com.example.room_booking.messaging.BookingProducer;
 import com.example.room_booking.repository.BookingRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class BookingService {
 
     private final BookingRepository bookingRepository;
-    private final BookingProducer bookingProducer;
 
-    public BookingService(BookingRepository bookingRepository,
-                          BookingProducer bookingProducer) {
+    public BookingService(BookingRepository bookingRepository) {
         this.bookingRepository = bookingRepository;
-        this.bookingProducer = bookingProducer;
     }
 
     @Transactional
     public Booking saveBooking(Booking booking) {
-        Booking saved = bookingRepository.save(booking);
-        bookingProducer.send(saved.toString());
-        return saved;
+
+        // ===== CHUẨN HOÁ DATA =====
+        String user = booking.getUserName().trim();
+        String room = booking.getRoom().trim().toLowerCase();
+
+        booking.setUserName(user);
+        booking.setRoom(room);
+
+        // 🔥 QUAN TRỌNG: SET STATUS
+        booking.setStatus("BOOKED");
+
+        System.out.println("CHECK ROOM = [" + room + "]");
+
+        // ===== CHECK TRÙNG =====
+        if (bookingRepository.existsByRoomIgnoreCase(room)) {
+            throw new RuntimeException("Phòng này đã được đặt!");
+        }
+
+        return bookingRepository.save(booking);
+    }
+
+    public List<Booking> findAll() {
+        return bookingRepository.findAll();
     }
 }
-
-
-
-
-

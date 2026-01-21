@@ -1,6 +1,5 @@
 package com.example.room_booking.messaging;
 
-import com.example.room_booking.config.RabbitMQConfig;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
@@ -14,13 +13,7 @@ public class BookingProducer {
     }
 
     public void send(String message) {
-        rabbitTemplate.convertAndSend(
-                RabbitMQConfig.EXCHANGE_NAME,
-                RabbitMQConfig.ROUTING_KEY,
-                message
-        );
-        System.out.println("📤 Sent message: " + message);
+        rabbitTemplate.convertAndSend("bookingqueue", message);
+        System.out.println("📤 Rabbit sent: " + message);
     }
 }
-
-
